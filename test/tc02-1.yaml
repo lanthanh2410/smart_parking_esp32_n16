@@ -1,0 +1,8 @@
+name: TC02-1
+version: 1
+steps:
+  - wait-serial: '"event":"SLOT_CHANGED","total_slots":3,"available_slots":2,"occupied_slots":1'
+  - delay: 1s
+  - take-screenshot:
+      part-id: oled1
+      save-to: tc02-1.png

@@ -1,0 +1,14 @@
+name: TC05 exit gate
+version: 1
+steps:
+  - wait-serial: '"event":"SLOT_CHANGED","total_slots":3,"available_slots":2,"occupied_slots":1'
+  - set-control:
+      part-id: pir2
+      name: pressed
+      value: 1
+  - wait-serial: '"event":"GATE_EXIT_OPEN"'
+  - set-control:
+      part-id: pir2
+      name: pressed
+      value: 0
+  - wait-serial: '"event":"GATE_EXIT_CLOSED"'

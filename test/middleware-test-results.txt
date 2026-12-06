@@ -1,0 +1,398 @@
+SMART PARKING SYSTEM
+TV2 - MIDDLEWARE & CLOUD TEST RESULT
+
+==================================================
+PHẠM VI KIỂM THỬ
+==================================================
+
+- Wi-Fi trên ESP32/Wokwi.
+- MQTT Broker EMQX Cloud.
+- Node-RED Middleware.
+- Telemetry ESP32 -> Node-RED.
+- Telegram Alert.
+- Blynk Dashboard V1-V5.
+- Điều khiển cổng từ Node-RED.
+- Điều khiển cổng từ Blynk Manual Gate.
+- Reconnect Wi-Fi/MQTT/Blynk.
+
+==================================================
+TV2-01 - KẾT NỐI ESP32/WOKWI VỚI WI-FI
+==================================================
+
+Mục tiêu:
+Kiểm tra ESP32/Wokwi kết nối Wi-Fi.
+
+Kết quả mong đợi:
+Terminal hiển thị Wi-Fi kết nối thành công.
+
+Kết quả thực tế:
+Terminal hiển thị:
+WiFi da ket noi!
+
+Kết quả: PASS
+
+==================================================
+TV2-02 - KẾT NỐI ESP32/WOKWI VỚI EMQX
+==================================================
+
+Mục tiêu:
+Kiểm tra ESP32/Wokwi kết nối MQTT Broker EMQX Cloud.
+
+Kết quả mong đợi:
+ESP32 kết nối EMQX và subscribe topic điều khiển.
+
+Kết quả thực tế:
+Terminal hiển thị:
+Dang ket noi MQTT EMQX... THANH CONG!
+Da subscribe kenh dieu khien: smartparking/control
+
+Kết quả: PASS
+
+==================================================
+TV2-03 - KẾT NỐI ESP32/WOKWI VỚI BLYNK
+==================================================
+
+Mục tiêu:
+Kiểm tra ESP32 kết nối Blynk bằng Auth Token của device Smart Parking.
+
+Kết quả mong đợi:
+- Terminal hiển thị Blynk da ket noi!
+- Device Smart Parking hiển thị Online.
+
+Kết quả thực tế:
+Cả hai điều kiện đều đạt.
+
+Kết quả: PASS
+
+==================================================
+TV2-04 - NODE-RED NHẬN TELEMETRY TỪ ESP32
+==================================================
+
+Mục tiêu:
+Kiểm tra Node-RED nhận dữ liệu realtime từ ESP32 qua EMQX.
+
+Topic:
+smartparking/data
+
+Kết quả mong đợi:
+Node-RED nhận JSON chứa:
+- event
+- total_slots
+- available_slots
+- occupied_slots
+- slot1
+- slot2
+- slot3
+
+Kết quả thực tế:
+Node-RED nhận đúng dữ liệu.
+
+Kết quả: PASS
+
+==================================================
+TV2-05 - TRẠNG THÁI 1 Ô CÓ XE
+==================================================
+
+Mục tiêu:
+Kiểm tra khi có 1/3 ô có xe.
+
+Kết quả mong đợi:
+occupied_slots = 1
+available_slots = 2
+
+Kết quả thực tế:
+Dữ liệu cập nhật đúng.
+
+Kết quả: PASS
+
+==================================================
+TV2-06 - TRẠNG THÁI 2 Ô CÓ XE
+==================================================
+
+Mục tiêu:
+Kiểm tra khi có 2/3 ô có xe.
+
+Kết quả mong đợi:
+occupied_slots = 2
+available_slots = 1
+OLED hiển thị TRONG: 1
+
+Kết quả thực tế:
+Hệ thống cập nhật đúng.
+
+Kết quả: PASS
+
+==================================================
+TV2-07 - BÃI XE ĐẦY
+==================================================
+
+Mục tiêu:
+Kiểm tra hệ thống nhận diện bãi đầy.
+
+Kết quả mong đợi:
+slot1 = true
+slot2 = true
+slot3 = true
+occupied_slots = 3
+available_slots = 0
+OLED hiển thị TRONG: 0
+Đèn đỏ sáng.
+
+Kết quả thực tế:
+Hệ thống hiển thị đúng.
+
+Kết quả: PASS
+
+==================================================
+TV2-08 - TELEGRAM CẢNH BÁO KHI BÃI ĐẦY
+==================================================
+
+Mục tiêu:
+Kiểm tra Node-RED gửi cảnh báo Telegram khi available_slots = 0.
+
+Kết quả mong đợi:
+Bot gửi:
+CẢNH BÁO SMART PARKING
+Bãi xe hiện tại đã hết chỗ (0/3 trống)!
+
+Kết quả thực tế:
+Bot gửi đúng nội dung.
+
+Kết quả: PASS
+
+==================================================
+TV2-09 - CHỐNG SPAM TELEGRAM
+==================================================
+
+Mục tiêu:
+Kiểm tra bot không gửi cảnh báo theo mỗi HEARTBEAT khi bãi vẫn đầy.
+
+Kết quả mong đợi:
+Chỉ gửi một cảnh báo cho một lần chuyển sang trạng thái đầy.
+
+Kết quả thực tế:
+Không gửi lặp liên tục.
+
+Kết quả: PASS
+
+==================================================
+TV2-10 - RESET CẢNH BÁO
+==================================================
+
+Mục tiêu:
+Kiểm tra trạng thái cảnh báo reset khi bãi có chỗ trở lại.
+
+Kết quả mong đợi:
+Khi available_slots > 0, hệ thống reset trạng thái cảnh báo.
+
+Kết quả thực tế:
+Logic reset hoạt động đúng.
+
+Kết quả: PASS
+
+==================================================
+TV2-11 - CẢNH BÁO LẠI KHI BÃI ĐẦY LẦN SAU
+==================================================
+
+Mục tiêu:
+Kiểm tra bot gửi lại cảnh báo sau khi bãi có chỗ rồi đầy trở lại.
+
+Kết quả mong đợi:
+Telegram gửi một cảnh báo mới.
+
+Kết quả thực tế:
+Bot gửi cảnh báo lại đúng.
+
+Kết quả: PASS
+
+==================================================
+TV2-12 - NODE-RED ĐỒNG BỘ BLYNK V1-V4
+==================================================
+
+Mục tiêu:
+Kiểm tra Node-RED đồng bộ telemetry lên Blynk Dashboard.
+
+Mapping:
+V1 = available_slots
+V2 = slot1 ? 1 : 0
+V3 = slot2 ? 1 : 0
+V4 = slot3 ? 1 : 0
+
+Kết quả mong đợi:
+Khi trạng thái slot thay đổi trên Wokwi:
+- Gauge V1 đổi theo số chỗ trống.
+- LED V2-V4 đổi theo từng slot.
+
+Kết quả thực tế:
+Ví dụ:
+Wokwi gửi:
+available_slots = 2
+slot1 = true
+slot2 = false
+slot3 = false
+
+Blynk hiển thị:
+Gauge V1 = 2
+Slot 1 sáng
+Slot 2 tắt
+Slot 3 tắt
+
+Kết quả: PASS
+
+==================================================
+TV2-13 - GỬI LỆNH OPEN_ENTRY TỪ NODE-RED
+==================================================
+
+Mục tiêu:
+Kiểm tra Node-RED gửi lệnh mở cổng vào.
+
+Topic:
+smartparking/control
+
+Payload:
+OPEN_ENTRY
+
+Kết quả thực tế:
+Wokwi Terminal hiển thị:
+[MQTT RECEIVE] Topic: smartparking/control | Noi dung: OPEN_ENTRY
+
+Kết quả: PASS
+
+==================================================
+TV2-14 - GỬI LỆNH OPEN_EXIT TỪ NODE-RED
+==================================================
+
+Mục tiêu:
+Kiểm tra Node-RED gửi lệnh mở cổng ra.
+
+Topic:
+smartparking/control
+
+Payload:
+OPEN_EXIT
+
+Kết quả thực tế:
+Wokwi Terminal hiển thị:
+[MQTT RECEIVE] Topic: smartparking/control | Noi dung: OPEN_EXIT
+
+Kết quả: PASS
+
+==================================================
+TV2-15 - BLYNK V5 MANUAL GATE
+==================================================
+
+Mục tiêu:
+Kiểm tra điều khiển cổng vào từ Blynk Dashboard.
+
+Luồng:
+Blynk V5
+ -> Node-RED
+ -> EMQX
+ -> ESP32
+
+Thao tác:
+1. Device Smart Parking ở trạng thái Online.
+2. Bật Manual Gate từ OFF sang ON.
+3. Node-RED đọc V5.
+4. Khi V5 = 1, Node-RED gửi OPEN_ENTRY xuống topic smartparking/control.
+
+Kết quả mong đợi:
+ESP32 nhận OPEN_ENTRY và servo cổng vào mở.
+
+Kết quả thực tế:
+Wokwi Terminal hiển thị:
+[MQTT RECEIVE] Topic: smartparking/control | Noi dung: OPEN_ENTRY
+
+Servo cổng vào hoạt động.
+
+Kết quả: PASS
+
+==================================================
+TV2-16 - ESP32/WOKWI RECONNECT
+==================================================
+
+Mục tiêu:
+Kiểm tra tự reconnect sau khi restart Wokwi.
+
+Kết quả mong đợi:
+ESP32 tự kết nối lại:
+- Wi-Fi.
+- Blynk.
+- EMQX.
+- Subscribe smartparking/control.
+
+Kết quả thực tế:
+Terminal hiển thị:
+WiFi da ket noi!
+Blynk da ket noi!
+Dang ket noi MQTT EMQX... THANH CONG!
+Da subscribe kenh dieu khien: smartparking/control
+
+Kết quả: PASS
+
+==================================================
+TV2-17 - NODE-RED RECONNECT EMQX
+==================================================
+
+Mục tiêu:
+Kiểm tra Node-RED kết nối lại MQTT Broker sau khi restart.
+
+Kết quả mong đợi:
+Node-RED tự reconnect EMQX.
+
+Kết quả thực tế:
+Log hiển thị Connected to broker.
+
+Kết quả: PASS
+
+==================================================
+TV2-18 - NẠP LẠI CẤU HÌNH BLYNK SAU KHI NODE-RED RESTART
+==================================================
+
+Mục tiêu:
+Kiểm tra cấu hình Blynk được nạp trước khi node đọc V5 hoạt động.
+
+Vấn đề đã quan sát:
+Sau khi Node-RED restart, global context dạng memory bị mất và node Doc Blynk V5 báo:
+Chua nap cau hinh Blynk
+
+Cách xử lý:
+Node Nap cau hinh Blynk được dùng để thiết lập lại:
+- BLYNK_SERVER
+- BLYNK_TOKEN
+
+Khuyến nghị:
+Cấu hình Inject once after startup để tự nạp cấu hình sau khi Node-RED khởi động.
+
+Kết quả sau khi nạp:
+Blynk config loaded
+
+Kết quả: PASS
+
+==================================================
+KẾT LUẬN
+==================================================
+
+Tổng số test case: 18
+PASS: 18
+FAIL: 0
+
+Phần Middleware & Cloud của TV2 đã hoạt động đúng trên môi trường mô phỏng và cloud.
+
+Các chức năng đã kiểm thử thành công:
+- Wi-Fi.
+- EMQX Cloud.
+- MQTT Publish/Subscribe.
+- Node-RED Middleware.
+- Telemetry ESP32 -> Node-RED.
+- Telegram Alert.
+- Đồng bộ Blynk V1-V4.
+- Blynk Dashboard.
+- OPEN_ENTRY / OPEN_EXIT.
+- Blynk V5 Manual Gate.
+- Reconnect Wi-Fi/MQTT/Blynk.
+- Tích hợp TV2 với TV3.
+
+Lưu ý:
+Các bước trên hiện đã kiểm thử trên Wokwi Simulator.
+Khi tích hợp mô hình vật lý thật cần kiểm tra lại ESP32 thật, cảm biến, servo, OLED, buzzer, nguồn và Wi-Fi thực tế.

@@ -1,0 +1,14 @@
+name: TC04 entry gate
+version: 1
+steps:
+  - wait-serial: '"event":"SLOT_CHANGED","total_slots":3,"available_slots":3'
+  - set-control:
+      part-id: pir1
+      name: pressed
+      value: 1
+  - wait-serial: '"event":"GATE_ENTRY_OPEN"'
+  - set-control:
+      part-id: pir1
+      name: pressed
+      value: 0
+  - wait-serial: '"event":"GATE_ENTRY_CLOSED"'

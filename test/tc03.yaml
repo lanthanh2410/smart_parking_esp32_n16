@@ -1,0 +1,17 @@
+name: TC03 vehicle leaves
+version: 1
+steps:
+  - set-control:
+      part-id: sw3
+      name: pressed
+      value: 1
+  - wait-serial: '"event":"SLOT_CHANGED","total_slots":3,"available_slots":0,"occupied_slots":3'
+  - set-control:
+      part-id: sw3
+      name: pressed
+      value: 0
+  - wait-serial: '"event":"SLOT_CHANGED","total_slots":3,"available_slots":1,"occupied_slots":2'
+  - delay: 1s
+  - take-screenshot:
+      part-id: oled1
+      save-to: tc03-oled.png
