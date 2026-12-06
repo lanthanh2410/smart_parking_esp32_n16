@@ -1,0 +1,485 @@
+[
+  {
+    "id": "a093d368c6602793",
+    "type": "tab",
+    "label": "Flow 1",
+    "disabled": false,
+    "info": "",
+    "env": []
+  },
+  {
+    "id": "6439c54b1ac8f8bd",
+    "type": "mqtt in",
+    "z": "a093d368c6602793",
+    "name": "",
+    "topic": "smartparking/data",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "cd66a4da03f5db01",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 210,
+    "y": 120,
+    "wires": [
+      [
+        "c301b37305bfaab6",
+        "306e9c28f298f123"
+      ]
+    ]
+  },
+  {
+    "id": "034e2c859225058b",
+    "type": "debug",
+    "z": "a093d368c6602793",
+    "name": "debug 1",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1120,
+    "y": 260,
+    "wires": []
+  },
+  {
+    "id": "306e9c28f298f123",
+    "type": "function",
+    "z": "a093d368c6602793",
+    "name": "Check Parking Full",
+    "func": "const data = msg.payload;\n\n// Nếu bãi đầy\nif (data.available_slots === 0) {\n\n    // Tránh gửi cảnh báo liên tục mỗi lần HEARTBEAT\n    const alreadyAlerted = context.get(\"fullAlertSent\") || false;\n\n    if (!alreadyAlerted) {\n        context.set(\"fullAlertSent\", true);\n\n        msg.payload = {\n            chatId: env.get(\"TELEGRAM_CHAT_ID\"),\n            type: \"message\",\n            content: \"🚨 CẢNH BÁO SMART PARKING\\nBãi xe hiện tại đã hết chỗ (0/3 trống)!\"\n        };\n\n        return msg;\n    }\n\n    return null;\n}\n\n// Khi bãi có chỗ trở lại thì reset,\n// lần sau đầy sẽ được cảnh báo tiếp\ncontext.set(\"fullAlertSent\", false);\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 450,
+    "y": 180,
+    "wires": [
+      [
+        "6697195a1d45857b"
+      ]
+    ]
+  },
+  {
+    "id": "6697195a1d45857b",
+    "type": "telegram sender",
+    "z": "a093d368c6602793",
+    "name": "",
+    "bot": "4b3e74bf89bfbfbb",
+    "haserroroutput": false,
+    "outputs": 1,
+    "x": 790,
+    "y": 180,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "e69e1dbf5a7d98ad",
+    "type": "telegram receiver",
+    "z": "a093d368c6602793",
+    "name": "",
+    "bot": "4b3e74bf89bfbfbb",
+    "saveDataDir": "",
+    "filterCommands": false,
+    "hasinput": false,
+    "inputs": 0,
+    "handleallupdates": false,
+    "handleprocessupdates": false,
+    "x": 810,
+    "y": 260,
+    "wires": [
+      [
+        "034e2c859225058b"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "5290978993f2854f",
+    "type": "inject",
+    "z": "a093d368c6602793",
+    "name": "Open Entry Gate",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "OPEN_ENTRY",
+    "payloadType": "str",
+    "x": 940,
+    "y": 400,
+    "wires": [
+      [
+        "f26a4f57e4a5cb1d"
+      ]
+    ]
+  },
+  {
+    "id": "f26a4f57e4a5cb1d",
+    "type": "mqtt out",
+    "z": "a093d368c6602793",
+    "name": "Send Gate Command",
+    "topic": "smartparking/control",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "cd66a4da03f5db01",
+    "x": 1320,
+    "y": 500,
+    "wires": []
+  },
+  {
+    "id": "0215bc71688cd9a9",
+    "type": "inject",
+    "z": "a093d368c6602793",
+    "name": "Open Exit Gate",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "OPEN_EXIT",
+    "payloadType": "str",
+    "x": 940,
+    "y": 500,
+    "wires": [
+      [
+        "f26a4f57e4a5cb1d"
+      ]
+    ]
+  },
+  {
+    "id": "e5a19daa3b7a5e3e",
+    "type": "inject",
+    "z": "a093d368c6602793",
+    "name": "Nap cau hinh Blynk",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 570,
+    "y": 720,
+    "wires": [
+      [
+        "06434e05a439fceb"
+      ]
+    ]
+  },
+  {
+    "id": "06434e05a439fceb",
+    "type": "function",
+    "z": "a093d368c6602793",
+    "name": "Cau hinh Blynk",
+    "func": "global.set(\"BLYNK_SERVER\", env.get(\"BLYNK_SERVER\") || \"blynk.cloud\");\nglobal.set(\"BLYNK_TOKEN\", env.get(\"BLYNK_TOKEN\"));\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1000,
+    "y": 720,
+    "wires": [
+      [
+        "beebb0bd1a37da8d"
+      ]
+    ]
+  },
+  {
+    "id": "beebb0bd1a37da8d",
+    "type": "debug",
+    "z": "a093d368c6602793",
+    "name": "debug 2",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1220,
+    "y": 720,
+    "wires": []
+  },
+  {
+    "id": "c301b37305bfaab6",
+    "type": "function",
+    "z": "a093d368c6602793",
+    "name": "Xu ly uplink",
+    "func": "const data = msg.payload;\n\nconst server = global.get(\"BLYNK_SERVER\");\nconst token = global.get(\"BLYNK_TOKEN\");\n\nif (!server || !token) {\n    node.error(\"Chua nap cau hinh Blynk\");\n    return null;\n}\n\nconst v1 = data.available_slots;\nconst v2 = data.slot1 ? 1 : 0;\nconst v3 = data.slot2 ? 1 : 0;\nconst v4 = data.slot3 ? 1 : 0;\n\nmsg.url =\n    \"https://\" + server +\n    \"/external/api/batch/update?token=\" +\n    encodeURIComponent(token) +\n    \"&V1=\" + v1 +\n    \"&V2=\" + v2 +\n    \"&V3=\" + v3 +\n    \"&V4=\" + v4;\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 450,
+    "y": 60,
+    "wires": [
+      [
+        "a3bbcfa8571ace86"
+      ]
+    ]
+  },
+  {
+    "id": "a3bbcfa8571ace86",
+    "type": "http request",
+    "z": "a093d368c6602793",
+    "name": "Blynk cap nhat V1-V4",
+    "method": "GET",
+    "ret": "txt",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 780,
+    "y": 60,
+    "wires": [
+      [
+        "ae7cc6887a075241"
+      ]
+    ]
+  },
+  {
+    "id": "ae7cc6887a075241",
+    "type": "debug",
+    "z": "a093d368c6602793",
+    "name": "debug 3",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1120,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "09ff3eef01946e72",
+    "type": "inject",
+    "z": "a093d368c6602793",
+    "name": "Kiem tra V5",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "2",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 170,
+    "y": 600,
+    "wires": [
+      [
+        "887b7cf11ce78446"
+      ]
+    ]
+  },
+  {
+    "id": "887b7cf11ce78446",
+    "type": "function",
+    "z": "a093d368c6602793",
+    "name": "Doc Blynk V5",
+    "func": "const server = global.get(\"BLYNK_SERVER\");\nconst token = global.get(\"BLYNK_TOKEN\");\n\nif (!server || !token) {\n    node.error(\"Chua nap cau hinh Blynk\");\n    return null;\n}\n\nmsg.url =\n    \"https://\" + server +\n    \"/external/api/get?token=\" +\n    encodeURIComponent(token) +\n    \"&V5\";\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 600,
+    "wires": [
+      [
+        "18b49a8eaa7968f9"
+      ]
+    ]
+  },
+  {
+    "id": "18b49a8eaa7968f9",
+    "type": "http request",
+    "z": "a093d368c6602793",
+    "name": "Lay V5 tu Blynk",
+    "method": "GET",
+    "ret": "txt",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 660,
+    "y": 600,
+    "wires": [
+      [
+        "efee6743b36ced26"
+      ]
+    ]
+  },
+  {
+    "id": "efee6743b36ced26",
+    "type": "function",
+    "z": "a093d368c6602793",
+    "name": "Xu ly Manual Gate",
+    "func": "let value = String(msg.payload).trim();\n\nif (value === \"1\") {\n    msg.payload = \"OPEN_ENTRY\";\n    return msg;\n}\n\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 930,
+    "y": 600,
+    "wires": [
+      [
+        "f26a4f57e4a5cb1d"
+      ]
+    ]
+  },
+  {
+    "id": "cd66a4da03f5db01",
+    "type": "mqtt-broker",
+    "name": "",
+    "broker": "YOUR_MQTT_HOST",
+    "port": "8883",
+    "tls": "947f6c782d6c03ca",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": true,
+    "protocolVersion": 4,
+    "keepalive": 60,
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthRetain": "false",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closeRetain": "false",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willRetain": "false",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": ""
+  },
+  {
+    "id": "4b3e74bf89bfbfbb",
+    "type": "telegram bot",
+    "botname": "Smart Parking Alert",
+    "usernames": "",
+    "chatids": "",
+    "baseapiurl": "",
+    "testenvironment": false,
+    "updatemode": "polling",
+    "pollinterval": 300,
+    "usesocks": false,
+    "sockshost": "",
+    "socksprotocol": "socks5",
+    "socksport": 6667,
+    "socksusername": "anonymous",
+    "sockspassword": "",
+    "bothost": "",
+    "botpath": "",
+    "localbothost": "0.0.0.0",
+    "localbotport": 8443,
+    "publicbotport": 8443,
+    "privatekey": "",
+    "certificate": "",
+    "useselfsignedcertificate": false,
+    "sslterminated": false,
+    "verboselogging": false
+  },
+  {
+    "id": "947f6c782d6c03ca",
+    "type": "tls-config",
+    "name": "",
+    "certType": "files",
+    "cert": "",
+    "key": "",
+    "p12": "",
+    "p12name": "",
+    "ca": "",
+    "certname": "",
+    "keyname": "",
+    "caname": "",
+    "servername": "YOUR_MQTT_HOST",
+    "verifyservercert": true,
+    "alpnprotocol": "",
+    "certEnv": "",
+    "keyEnv": "",
+    "caEnv": ""
+  },
+  {
+    "id": "7fcfc6de8a9c3926",
+    "type": "global-config",
+    "env": [],
+    "modules": {
+      "node-red-contrib-telegrambot": "19.0.3"
+    }
+  }
+]
