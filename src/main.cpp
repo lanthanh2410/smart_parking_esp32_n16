@@ -1,6 +1,4 @@
-#define BLYNK_TEMPLATE_ID "TMPL6V0T5IG_N"
-#define BLYNK_TEMPLATE_NAME "Smart Parking System"
-#define BLYNK_AUTH_TOKEN "2LcjFHTqUSOsTGPOuDTG2IFr7pymig5A"
+#include "config.h"
 
 #define AUTO_SLOT_SIMULATION true
 
@@ -36,13 +34,13 @@ void delayAndKeepAlive(unsigned long ms);
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
 
 // ================= THÔNG TIN WI-FI & MQTT =================
-const char* ssid = "Wokwi-GUEST";
-const char* password = "";
+const char* ssid = WIFI_SSID;
+const char* password = WIFI_PASSWORD;
 
-const char* mqtt_server   = "o96119fd.ala.us-east-1.emqxsl.com";
-const int   mqtt_port     = 8883;
-const char* mqtt_user     = "esp32_user";
-const char* mqtt_password = "Parking123";
+const char* mqtt_server = MQTT_SERVER;
+const int mqtt_port = MQTT_PORT;
+const char* mqtt_user = MQTT_USER;
+const char* mqtt_password = MQTT_PASSWORD;
 
 const char* topic_data    = "smartparking/data";
 const char* topic_control = "smartparking/control";
