@@ -38,7 +38,6 @@ Bên cạnh chức năng hoạt động tại chỗ, hệ thống còn kết n�
 16. [Kiểm thử hệ thống](#-kiểm-thử-hệ-thống)
 17. [Các vấn đề cần lưu ý](#-các-vấn-đề-cần-lưu-ý)
 18. [Hướng phát triển](#-hướng-phát-triển)
-19. [Thông tin nhóm](#-thông-tin-nhóm)
 
 ---
 
