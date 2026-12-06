@@ -1,0 +1,8 @@
+name: Empty parking
+version: 1
+steps:
+  - wait-serial: '"event":"SLOT_CHANGED","total_slots":3,"available_slots":3,"occupied_slots":0'
+  - delay: 1s
+  - take-screenshot:
+      part-id: oled1
+      save-to: empty-oled.png

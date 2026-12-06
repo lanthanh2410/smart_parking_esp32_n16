@@ -1,0 +1,27 @@
+name: TC06 full lot
+version: 1
+steps:
+  - wait-serial: '"event":"SLOT_CHANGED","total_slots":3,"available_slots":0,"occupied_slots":3'
+  - delay: 1s
+  - expect-pin:
+      part-id: esp
+      name: 26
+      value: 1
+  - expect-pin:
+      part-id: esp
+      name: 25
+      value: 0
+  - set-control:
+      part-id: pir1
+      name: pressed
+      value: 1
+  - wait-serial: '[CONG VAO] Tu choi: BAI DA FULL!'
+  - expect-pin:
+      part-id: esp
+      name: 27
+      value: 1
+  - wait-serial: '"event":"GATE_ENTRY_BLOCKED_FULL"'
+  - set-control:
+      part-id: pir1
+      name: pressed
+      value: 0

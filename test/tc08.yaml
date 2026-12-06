@@ -1,0 +1,6 @@
+name: TC08 Blynk manual gate
+version: 1
+steps:
+  - wait-serial: '"event":"SLOT_CHANGED","total_slots":3,"available_slots":3'
+  - wait-serial: 'Noi dung: OPEN_ENTRY'
+  - delay: 4s
